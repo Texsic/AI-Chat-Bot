@@ -1,44 +1,37 @@
-import openai from './config/open-ai.js';
+import openai from './open-ai.js';
 import readlineSync from 'readline-sync';
 import colors from 'colors';
 
+const MODEL = process.env.OPENAI_MODEL || 'gpt-4o-mini';
+
 async function main() {
     console.log(colors.bold.green('Welcome to the Chatbot Program!'));
-    console.log(colors.bold.green('You can start chatting with the bot.'));
+    console.log(colors.bold.green('Start chatting with the bot. Type "exit" to quit.'));
 
-    const chatHistory = []; // Store conversation History
+    const messages = []; // full conversation history sent on every turn
 
     while (true) {
         const userInput = readlineSync.question(colors.yellow('You: '));
 
+        if (userInput.trim().toLowerCase() === 'exit') {
+            console.log(colors.green('Bot: ') + 'Goodbye!');
+            return;
+        }
+
+        messages.push({ role: 'user', content: userInput });
+
         try {
-            // Construct messages by iterating over the history
-            const messages = chatHistory.map(([role, content]) => ({ role, content }))
-
-            // Add latest user input
-            messages.push({ role: 'user', content: userInput });
-
-            // Call the API with user input
-            const completion = await openai.createChatCompletion({
-                model: 'gpt-3.5-turbo',
-                messages: messages,
+            const completion = await openai.chat.completions.create({
+                model: MODEL,
+                messages,
             });
 
-            // Get completion text/content
-            const completionText = completion.data.choices[0].message.content;
-
-            if(userInput.toLowerCase() === 'exit') {
-                console.log(colors.green('Bot: ') + completionText);
-                return;
-            }
-
-            console.log(colors.green('Bot: ') + completionText);
-
-            // Update history with user input and assistant response
-            chatHistory.push(['user', userInput]);
-            chatHistory.push(['assistant', completionText]);
+            const reply = completion.choices[0].message.content;
+            console.log(colors.green('Bot: ') + reply);
+            messages.push({ role: 'assistant', content: reply });
         } catch (error) {
-            console.error(colors.red(error));
+            messages.pop(); // drop the unanswered message so history stays consistent
+            console.error(colors.red(`Error: ${error.message}`));
         }
     }
 }

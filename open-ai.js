@@ -1,9 +1,11 @@
 import OpenAI from 'openai';
-import dotenv from 'dotenv';
-dotenv.config();
 
-const openai = new OpenAI({
-    apiKey: process.env.OPENAI_API_KEY,
-});
+if (!process.env.OPENAI_API_KEY) {
+    console.error('Set the OPENAI_API_KEY environment variable before running the chatbot.');
+    process.exit(1);
+}
+
+// The SDK reads OPENAI_API_KEY from the environment.
+const openai = new OpenAI();
 
 export default openai;
