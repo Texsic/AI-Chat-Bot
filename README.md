@@ -1,6 +1,6 @@
 # AI Chat Bot
 
-A command-line chatbot Mohammad built in 2024. It keeps the full conversation history and sends it to the OpenAI Chat Completions API on every turn, so the bot remembers context. Type `exit` to quit.
+A command-line chatbot I built in 2024. It keeps the full conversation history and sends it to the OpenAI Chat Completions API on every turn, so the bot remembers context. Type `exit` to quit.
 
 **Stack:** Node.js, OpenAI SDK, readline-sync, colors
 
